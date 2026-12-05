@@ -19,10 +19,24 @@ cd "$repo_root"
 
 # ── 1. Install uv ──────────────────────────────────────────────────────────
 if ! command -v uv &>/dev/null; then
-    echo ">>> Installing uv..."
-    curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
-    # Add uv to PATH for the remainder of this script
-    source "$HOME/.local/bin/env"
+    # The installer may already have placed uv in its default directory without
+    # that directory being on PATH (for example, on a root-owned server).
+    if [[ -x "$HOME/.local/bin/uv" ]]; then
+        export PATH="$HOME/.local/bin:$PATH"
+    else
+        echo ">>> Installing uv..."
+        curl -LsSf https://astral.sh/uv/install.sh | UV_NO_MODIFY_PATH=1 sh
+        # Older installer versions create this helper; newer versions may not.
+        if [[ -f "$HOME/.local/bin/env" ]]; then
+            # shellcheck disable=SC1091
+            source "$HOME/.local/bin/env"
+        elif [[ -x "$HOME/.local/bin/uv" ]]; then
+            export PATH="$HOME/.local/bin:$PATH"
+        else
+            echo "uv installation completed, but uv was not found in $HOME/.local/bin." >&2
+            exit 1
+        fi
+    fi
 else
     echo ">>> uv already installed: $(uv --version)"
 fi

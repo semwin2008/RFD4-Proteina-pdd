@@ -11,6 +11,7 @@ import torch
 from omegaconf import DictConfig, OmegaConf
 
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
+_config_path = os.path.join(os.environ["PROJECT_ROOT"], "configs")
 
 from rfproteina.distillation import DistillationConfig, ParallelDecodeStudent, distillation_loss
 from rfproteina.proteina import Proteina
@@ -33,7 +34,7 @@ def _to_device(value, device):
     return value
 
 
-@hydra.main(version_base=None, config_path="../../configs", config_name="distillation")
+@hydra.main(version_base=None, config_path=_config_path, config_name="distillation")
 def main(cfg: DictConfig) -> None:
     dc = DistillationConfig(
         n=int(cfg.distillation.n),
