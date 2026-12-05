@@ -45,8 +45,16 @@ block width `N/NFE` must not exceed `L_max`.
 ## 3. Train and export
 
 ```bash
+ls -lh "$DATA_PATH/flow_checkpoints"
+```
+
+Replace `TEACHER.ckpt` below with the actual filename shown by `ls` (do not type
+the placeholder literally). For example, if that directory contains the release
+checkpoint named `rfd4-proteina-flow-release-2026-10-19.ckpt`:
+
+```bash
 rfd4-distill \
-  pretrain_ckpt_path="$DATA_PATH/flow_checkpoints/TEACHER.ckpt" \
+  pretrain_ckpt_path="$DATA_PATH/flow_checkpoints/rfd4-proteina-flow-release-2026-10-19.ckpt" \
   distillation.max_steps=10000 \
   distillation.output_dir=./runs/pd_student
 ```
