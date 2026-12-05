@@ -237,7 +237,7 @@ class LocalLatentsTransformer(torch.nn.Module):
         raise_dynamo_cache_for(n_shapes)
         logger.info(f"Reserved dynamo cache for {len(lengths)} length buckets ({n_shapes} shapes).")
 
-    def forward(self, input: dict) -> dict[str, dict[str, torch.Tensor]]:
+    def forward(self, input: dict) -> dict[str, dict[str, torch.Tensor]] | torch.Tensor:
         """Runs the network.
 
         NOTE: The compiled unit is the per-block trunk pass (``_trunk_step``), used
@@ -278,7 +278,7 @@ class LocalLatentsTransformer(torch.nn.Module):
 
         return self._forward_impl(input)
 
-    def _forward_impl(self, input: dict) -> dict[str, dict[str, torch.Tensor]]:
+    def _forward_impl(self, input: dict) -> dict[str, dict[str, torch.Tensor]] | torch.Tensor:
         """Core forward logic. May be wrapped by torch.compile."""
         seq_mask = input["padding_mask"]  # [b, n] boolean, True = valid token
 
@@ -294,6 +294,11 @@ class LocalLatentsTransformer(torch.nn.Module):
 
         # Run the trunk.
         s, _z = self._run_trunk(input, s_init, z_init, c, seq_mask)
+
+        # Used by parallel-decoding distillation. Keep this opt-in so normal
+        # inference/training outputs and checkpoint keys remain unchanged.
+        if input.get("_return_distillation_features", False):
+            return s
 
         # Get outputs
         emit_masks = compute_flow_emit_masks(input)

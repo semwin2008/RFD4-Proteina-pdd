@@ -1,0 +1,33 @@
+# Parallel-decoding distillation. Inherits the RFD4 training model, featurization,
+# dataloader, optimizer defaults, and architecture configuration.
+defaults:
+  - training_proteina
+  - override /experiment: tutorial/finetune_test_dataset
+  - _self_
+
+run_name_: rfd4_parallel_distillation
+out_dir: ./runs/rfd4_parallel_distillation
+verbose: false
+
+# Required: complete training checkpoint produced by rfd4-train, or an EMA export.
+pretrain_ckpt_path: ???
+resume_ckpt_path: null
+hf_ckpt_path: null
+
+distillation:
+  n: 60                    # N intervals, N+1 equally spaced time points.
+  l_min: 2                 # Candidate start times are separated by L_min intervals.
+  l_max: 12                # Number of parallel heads initialized from the teacher.
+  nfe: 5                   # Export fuses heads into this many inference steps.
+  max_steps: 10000
+  learning_rate: 0.00001
+  grad_clip_norm: 1.0
+  log_every: 10
+  output_dir: ${out_dir}
+
+hardware:
+  accelerator: gpu
+
+hydra:
+  run:
+    dir: ./hydra_outputs/distillation
